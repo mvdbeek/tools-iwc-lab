@@ -6,7 +6,7 @@
     </macros>
     <expand macro="multiz_xrefs"/>
     <expand macro="multiz_requirements"/>
-    <version_command><![CDATA[ echo "@TOOL_VERSION@" ]]></version_command>
+    <version_command><![CDATA[ multiz 2>&1 | grep -o "multiz\.v[0-9.]*" ]]></version_command>
     <command detect_errors="exit_code"><![CDATA[
 ## Galaxy flattens newlines in <command>, so the work is a POSIX sh script in a configfile that
 ## takes the inputs as argv. Its only Cheetah is escaping (\$, \#), so the same script can be
