@@ -8,9 +8,9 @@
     <expand macro="multiz_requirements"/>
     <version_command><![CDATA[ echo "@TOOL_VERSION@" ]]></version_command>
     <command detect_errors="exit_code"><![CDATA[
-## Galaxy flattens newlines in <command>, so the work is a POSIX sh script with argv inputs,
-## never Cheetah, so the exact same script runs as a dev UDT.
-## Backticks (never \$(...)) and bare \$var (never \${var}) keep XML->UDT conversion 1-to-1.
+## Galaxy flattens newlines in <command>, so the work is a POSIX sh script in a configfile that
+## takes the inputs as argv. Its only Cheetah is escaping (\$, \#), so the same script can be
+## reused as a user-defined tool.
 sh '$script' '$reference' '$tree' '$output' '$pairwise' '#if $pairwise_ids then $pairwise_ids else ""#' '#if $species_map then $species_map else ""#'
     ]]></command>
     <configfiles>
