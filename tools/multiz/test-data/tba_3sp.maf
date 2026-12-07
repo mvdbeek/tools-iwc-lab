@@ -1,0 +1,28 @@
+##maf version=20 scoring=tba.v20
+# tba.v20 + T=/galaxy/jobs/000/working/work/tmp ((spA spB) spC) spA.spB.sing.maf spA.spC.sing.maf spB.spA.sing.maf spB.spC.sing.maf spC.spA.sing.maf spC.spB.sing.maf out.maf
+##maf version=20 scoring=multiz
+# maf_project.v19 /galaxy/jobs/000/working/work/tmp/_tba_51741_y9IxsP/left.maf1 spA /galaxy/jobs/000/working/work/tmp/_tba_51741_y9IxsP/A
+# maf_project.v19 spA.spB.sing.maf spA
+# maf_project.v19 /galaxy/jobs/000/working/work/tmp/_tba_51741_y9IxsP/H spA /galaxy/jobs/000/working/work/tmp/_tba_51741_y9IxsP/C
+# maf_project.v19 /galaxy/jobs/000/working/work/tmp/_tba_51741_y9IxsP/D spC /galaxy/jobs/000/working/work/tmp/_tba_51741_y9IxsP/V
+# maf_project.v19 spA.spC.sing.maf spA
+a score=16330.0
+s spA.chr1 0 60 + 60 ACGTACGTACGTACGTACGTACGTACGTACGTACGTACGTACGTACGTACGTACGTACGT
+s spB.chr1 0 60 + 60 ACGTACGTACGTACGTACGTACGTACGTACGTACGTACGTACGTACGTACGTACGTACGG
+s spC.chr1 0 60 + 60 ACGTACGTACGTACGTACGTACGTACGTACGTACGTACGTACGTACGTACGTACGTACCT
+
+# maf_project.v19 /galaxy/jobs/000/working/work/tmp/_tba_51741_y9IxsP/left.maf1 spB /galaxy/jobs/000/working/work/tmp/_tba_51741_y9IxsP/A
+# maf_project.v19 /galaxy/jobs/000/working/work/tmp/_tba_51741_y9IxsP/L spB /galaxy/jobs/000/working/work/tmp/_tba_51741_y9IxsP/C
+# maf_project.v19 /galaxy/jobs/000/working/work/tmp/_tba_51741_y9IxsP/D spC /galaxy/jobs/000/working/work/tmp/_tba_51741_y9IxsP/V
+# maf_project.v19 spB.spC.sing.maf spB
+# maf_project.v19 /galaxy/jobs/000/working/work/tmp/_tba_51741_y9IxsP/right.maf1 spC /galaxy/jobs/000/working/work/tmp/_tba_51741_y9IxsP/V
+a score=0.0
+s spA 0 60 + 60 ACGTACGTACGTACGTACGTACGTACGTACGTACGTACGTACGTACGTACGTACGTACGT
+
+a score=0.0
+s spB 0 60 + 60 ACGTACGTACGTACGTACGTACGTACGTACGTACGTACGTACGTACGTACGTACGTACGG
+
+a score=0.0
+s spC 0 60 + 60 ACGTACGTACGTACGTACGTACGTACGTACGTACGTACGTACGTACGTACGTACGTACCT
+
+##eof maf

@@ -374,14 +374,8 @@ mv work/out.maf "\$output"
             <param name="pairwise" value="tba_spA.spB.prefixed.maf,tba_spB.spA.prefixed.maf,tba_spA.spC.prefixed.maf,tba_spC.spA.prefixed.maf,tba_spB.spC.prefixed.maf,tba_spC.spB.prefixed.maf" ftype="maf"/>
             <param name="sequences" value="tba_spA.prefixed.fa,tba_spB.prefixed.fa,tba_spC.prefixed.fa" ftype="fasta"/>
             <param name="tree" value="tba_3sp.nh" ftype="newick"/>
-            <output name="output" ftype="maf">
-                <assert_contents>
-                    <has_text text="##maf version="/>
-                    <has_text text="s spA.chr1 "/>
-                    <has_text text="s spB.chr1 "/>
-                    <has_text text="s spC.chr1 "/>
-                </assert_contents>
-            </output>
+            <!-- 8 comment lines carry job paths and mkdtemp names, so 16 diff lines -->
+            <output name="output" file="tba_3sp.maf" compare="diff" lines_diff="16"/>
             <assert_stdout>
                 <has_text text="species staged: 3 of 3"/>
                 <has_text text="pairwise MAFs staged: 6 of 6"/>
@@ -396,14 +390,8 @@ mv work/out.maf "\$output"
             <param name="sequence_ids" value="tba_seq_ids.txt" ftype="txt"/>
             <param name="pairwise_ids" value="tba_pair_ids.txt" ftype="txt"/>
             <param name="species_map" value="tba_species_map.tsv" ftype="tabular"/>
-            <output name="output" ftype="maf">
-                <assert_contents>
-                    <has_text text="##maf version="/>
-                    <has_text text="s spA.chr1 "/>
-                    <has_text text="s spB.chr1 "/>
-                    <has_text text="s spC.chr1 "/>
-                </assert_contents>
-            </output>
+            <!-- 8 comment lines carry job paths and mkdtemp names, so 16 diff lines -->
+            <output name="output" file="tba_3sp.maf" compare="diff" lines_diff="16"/>
             <assert_stdout>
                 <has_text text="species staged: 3 of 3"/>
                 <has_text text="pairwise MAFs staged: 6 of 6"/>

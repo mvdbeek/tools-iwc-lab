@@ -1,0 +1,15 @@
+##maf version=1 scoring=roast.v9.9
+# roast.v9 + T=/galaxy/jobs/000/working/work/tmp E=spA ((spA spB) spC) spA.spB.sing.maf spA.spC.sing.maf out.maf
+##maf version=1 scoring=maf_project.v19
+# maf_project.v19 /galaxy/jobs/000/working/work/tmp/_MZ_51858_9TcBUQ/MZ1 spA /galaxy/jobs/000/working/work/tmp/_MZ_51858_9TcBUQ/O1
+##maf version=1 scoring=multiz
+# multiz.v11.10 M=1 /galaxy/jobs/000/working/work/tmp/_MZ_51858_9TcBUQ/left.maf1 /galaxy/jobs/000/working/work/tmp/_MZ_51858_9TcBUQ/right.maf1 1 /galaxy/jobs/000/working/work/tmp/_MZ_51858_9TcBUQ/U1 /galaxy/jobs/000/working/work/tmp/_MZ_51858_9TcBUQ/U2 
+# maf_project.v19 /galaxy/jobs/000/working/work/tmp/_MZ_51858_9TcBUQ/left.maf1 spA /galaxy/jobs/000/working/work/tmp/_MZ_51858_9TcBUQ/O1
+##maf version=1
+# maf_project.v19 spA.spC.sing.maf spA /galaxy/jobs/000/working/work/tmp/_MZ_51858_9TcBUQ/O2
+a score=16330.0
+s spA.chr1 0 60 + 60 ACGTACGTACGTACGTACGTACGTACGTACGTACGTACGTACGTACGTACGTACGTACGT
+s spB.chr1 0 60 + 60 ACGTACGTACGTACGTACGTACGTACGTACGTACGTACGTACGTACGTACGTACGTACGG
+s spC.chr1 0 60 + 60 ACGTACGTACGTACGTACGTACGTACGTACGTACGTACGTACGTACGTACGTACGTACCT
+
+##eof maf

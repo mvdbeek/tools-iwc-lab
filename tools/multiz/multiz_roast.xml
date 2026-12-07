@@ -276,6 +276,16 @@ mv work/out.maf "\$output"
                 <has_text text="species without blocks: mm10"/>
             </assert_stdout>
         </test>
+        <!-- Pre-prefixed 3-species happy path: same alignment as the in-job prefixing test below -->
+        <test expect_num_outputs="1">
+            <param name="pairwise" value="tba_spA.spB.prefixed.maf,tba_spA.spC.prefixed.maf" ftype="maf"/>
+            <param name="reference" value="spA"/>
+            <param name="tree" value="tba_3sp.nh" ftype="newick"/>
+            <output name="output" file="roast_3sp.maf" compare="diff" lines_diff="10"/>
+            <assert_stdout>
+                <has_text text="species with blocks: 2 of 2"/>
+            </assert_stdout>
+        </test>
         <!-- Unprefixed 3-species happy path with pairwise_ids + species_map -->
         <test expect_num_outputs="1">
             <param name="pairwise" value="tba_spA.spB.bare.maf,tba_spA.spC.bare.maf" ftype="maf"/>
@@ -283,14 +293,8 @@ mv work/out.maf "\$output"
             <param name="tree" value="tba_3sp.nh" ftype="newick"/>
             <param name="pairwise_ids" value="roast_pair_ids.txt" ftype="txt"/>
             <param name="species_map" value="tba_species_map.tsv" ftype="tabular"/>
-            <output name="output" ftype="maf">
-                <assert_contents>
-                    <has_text text="##maf version="/>
-                    <has_text text="s spA.chr1 "/>
-                    <has_text text="s spB.chr1 "/>
-                    <has_text text="s spC.chr1 "/>
-                </assert_contents>
-            </output>
+            <!-- 5 comment lines carry job paths and mkdtemp names, so 10 diff lines -->
+            <output name="output" file="roast_3sp.maf" compare="diff" lines_diff="10"/>
             <assert_stdout>
                 <has_text text="species with blocks: 2 of 2"/>
                 <has_text text="tree: ((spA spB) spC)"/>
