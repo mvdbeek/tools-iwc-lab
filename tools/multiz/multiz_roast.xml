@@ -309,6 +309,28 @@ mv work/out.maf "\$output"
                 <has_text text="reference start goes backwards"/>
             </assert_stderr>
         </test>
+        <!-- Refusal: pairwise_ids count differs from the collection -->
+        <test expect_failure="true">
+            <param name="pairwise" value="tba_spA.spB.bare.maf,tba_spA.spC.bare.maf" ftype="maf"/>
+            <param name="reference" value="spA"/>
+            <param name="tree" value="tba_3sp.nh" ftype="newick"/>
+            <param name="pairwise_ids" value="tba_pair_ids.txt" ftype="txt"/>
+            <param name="species_map" value="tba_species_map.tsv" ftype="tabular"/>
+            <assert_stderr>
+                <has_text text="pairwise_ids count (6) != pairwise count (2)"/>
+            </assert_stderr>
+        </test>
+        <!-- Refusal: species_map sends an identifier to a name that is not a tree leaf -->
+        <test expect_failure="true">
+            <param name="pairwise" value="tba_spA.spB.bare.maf,tba_spA.spC.bare.maf" ftype="maf"/>
+            <param name="reference" value="spA"/>
+            <param name="tree" value="tba_3sp.nh" ftype="newick"/>
+            <param name="pairwise_ids" value="roast_pair_ids.txt" ftype="txt"/>
+            <param name="species_map" value="tba_species_map.nonleaf.tsv" ftype="tabular"/>
+            <assert_stderr>
+                <has_text text="cannot resolve query species in tree from pairwise identifier GCA_0001.1__GCA_0002.1"/>
+            </assert_stderr>
+        </test>
         <test expect_failure="true">
             <param name="pairwise" value="chr21_20M.hg38.panTro6.maf" ftype="maf"/>
             <param name="reference" value="hg38"/>

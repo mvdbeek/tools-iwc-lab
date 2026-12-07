@@ -425,6 +425,17 @@ mv work/out.maf "\$output"
                 <has_text text="cannot go through tba"/>
             </assert_stderr>
         </test>
+        <!-- Refusal: sequence_ids count differs from the FASTA collection -->
+        <test expect_failure="true">
+            <param name="pairwise" value="tba_spA.spB.bare.maf,tba_spB.spA.bare.maf" ftype="maf"/>
+            <param name="sequences" value="tba_spA.bare.fa,tba_spB.bare.fa,tba_spC.bare.fa" ftype="fasta"/>
+            <param name="tree" value="tba_3sp.nh" ftype="newick"/>
+            <param name="sequence_ids" value="tba_pair_ids.txt" ftype="txt"/>
+            <param name="species_map" value="tba_species_map.tsv" ftype="tabular"/>
+            <assert_stderr>
+                <has_text text="sequence_ids count (6) != sequences count (3)"/>
+            </assert_stderr>
+        </test>
         <!-- Refusal: missing ordered pairs (only 2 of 6 provided) -->
         <test expect_failure="true">
             <param name="pairwise" value="tba_spA.spB.prefixed.maf,tba_spB.spA.prefixed.maf" ftype="maf"/>
