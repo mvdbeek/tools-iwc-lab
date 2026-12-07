@@ -238,89 +238,9 @@ if [ -n "\$pair_ids_file" ]; then
         -v seq_ids_file="\$seq_ids_file" \
         -v species_map_file="\$species_map_file" \
         -f resolve_and_stage.awk > maf_plan.tsv
-    while IFS='	' read -r sp1 sp2 f; do
-        [ -n "\$sp1" ] && [ -n "\$sp2" ] || continue
-        if [ -e "work/\$sp1.\$sp2.sing.maf" ]; then
-            echo "\$sp1.\$sp2 is given twice" >&2
-            exit 1
-        fi
-        first_s1=`"\$AWK" '/^s[[:space:]]/{ print \$2; exit }' "\$f"`
-        if [ -z "\$first_s1" ]; then
-            empty=`expr \$empty + 1`
-            continue
-        fi
-        p1="\$sp1."
-        p2="\$sp2."
-        ## Detect whether file is already prefixed on first block; stream-validate sort order and prefix unconditionally if bare.
-        first_s2=`"\$AWK" '/^s[[:space:]]/{ c++; if (c == 2) { print \$2; exit } }' "\$f"`
-        already_prefixed="no"
-        case "\$first_s1|\$first_s2" in
-            "\$p1"*"|\$p2"*) already_prefixed="yes" ;;
-        esac
-        exp_bytes=`"\$AWK" -v p1="\$p1" -v p2="\$p2" -v pre="\$already_prefixed" -v out="work/\$sp1.\$sp2.sing.maf" '
-            function die(m) { print "multiz_tba: " m > "/dev/stderr"; failed = 1; exit 1 }
-            function endblock() {
-                if (row != 2) die("block at line " bline " has " row " s line(s), expected 2")
-                inblock = 0
-            }
-            function emit(s) { print s > out; nb += length(s) + 1 }
-            function put_prefixed(pref,   lead) {
-                match(\$0, /^s +/)
-                lead = substr(\$0, 1, RLENGTH)
-                emit(lead pref substr(\$0, RLENGTH + 1))
-            }
-            /^[[:space:]]*$/ {
-                if (inblock) endblock()
-                if (pre == "no") emit(\$0)
-                next
-            }
-            /^a([[:space:]]|$)/ {
-                if (inblock) endblock()
-                inblock = 1; row = 0; bline = NR
-                if (pre == "no") emit(\$0)
-                next
-            }
-            /^s[[:space:]]/ {
-                if (split(\$0, f, " ") != 7) die("s line at line " NR " does not have 7 fields")
-                if (row == 0) {
-                    q = f[2]
-                    if (f[5] != "+") die("target row at line " NR " is on the - strand")
-                    if (q != cur) {
-                        if (q in done) die("target sequence " q " restarts at line " NR ": input MAF is not sorted")
-                        if (cur != "") done[cur] = 1
-                        cur = q; last = -1
-                    }
-                    if (f[3] + 0 < last) die("target start goes backwards at line " NR ": " q " " f[3] " after " last)
-                    last = f[3] + 0
-                    if (pre == "no") put_prefixed(p1)
-                } else if (row == 1) {
-                    if (pre == "no") put_prefixed(p2)
-                } else {
-                    die("block at line " bline " has >2 s lines")
-                }
-                row++
-                next
-            }
-            { if (pre == "no") emit(\$0) }
-            END {
-                if (failed) exit 1
-                if (inblock) endblock()
-                if (pre == "no" && close(out) != 0) die("failed writing " out)
-                print nb + 0
-            }
-        ' "\$f"`
-        if [ "\$already_prefixed" = "yes" ]; then
-            ln -s "\$f" "work/\$sp1.\$sp2.sing.maf"
-        else
-            got_bytes=`wc -c < "work/\$sp1.\$sp2.sing.maf" | tr -d '[:space:]'`
-            if [ "\$got_bytes" != "\$exp_bytes" ]; then
-                echo "truncated write staging MAF for \$sp1.\$sp2 (expected \$exp_bytes bytes, got \$got_bytes)" >&2
-                exit 1
-            fi
-        fi
-        n=`expr \$n + 1`
-    done < maf_plan.tsv
+    given_prefixed="no"
 else
+    : > maf_plan.tsv
     IFS=','
     for f in \$files; do
         unset IFS
@@ -333,12 +253,98 @@ else
         fi
         case "\$leaves" in *" \$sp1 "*) ;; *) echo "\$sp1 is not in the tree" >&2; exit 1;; esac
         case "\$leaves" in *" \$sp2 "*) ;; *) echo "\$sp2 is not in the tree" >&2; exit 1;; esac
-        if [ -e "work/\$sp1.\$sp2.sing.maf" ]; then echo "\$sp1.\$sp2 is given twice" >&2; exit 1; fi
-        ln -s "\$f" "work/\$sp1.\$sp2.sing.maf"
-        n=`expr \$n + 1`
+        printf '%s\t%s\t%s\n' "\$sp1" "\$sp2" "\$f" >> maf_plan.tsv
     done
     unset IFS
+    given_prefixed="yes"
 fi
+
+while IFS='	' read -r sp1 sp2 f; do
+    [ -n "\$sp1" ] && [ -n "\$sp2" ] || continue
+    if [ -e "work/\$sp1.\$sp2.sing.maf" ]; then
+        echo "\$sp1.\$sp2 is given twice" >&2
+        exit 1
+    fi
+    first_s1=`"\$AWK" '/^s[[:space:]]/{ print \$2; exit }' "\$f"`
+    if [ -z "\$first_s1" ]; then
+        empty=`expr \$empty + 1`
+        continue
+    fi
+    p1="\$sp1."
+    p2="\$sp2."
+    ## Detect whether file is already prefixed on first block; stream-validate sort order and prefix unconditionally if bare.
+    already_prefixed="\$given_prefixed"
+    if [ "\$already_prefixed" = "no" ]; then
+        first_s2=`"\$AWK" '/^s[[:space:]]/{ c++; if (c == 2) { print \$2; exit } }' "\$f"`
+        case "\$first_s1|\$first_s2" in
+            "\$p1"*"|\$p2"*) already_prefixed="yes" ;;
+        esac
+    fi
+    exp_bytes=`"\$AWK" -v p1="\$p1" -v p2="\$p2" -v pre="\$already_prefixed" -v out="work/\$sp1.\$sp2.sing.maf" '
+        function die(m) { print "multiz_tba: " m > "/dev/stderr"; failed = 1; exit 1 }
+        function endblock() {
+            if (row != 2) die("block at line " bline " has " row " s line(s), expected 2")
+            inblock = 0
+        }
+        function emit(s) { print s > out; nb += length(s) + 1 }
+        function put_prefixed(pref,   lead) {
+            match(\$0, /^s +/)
+            lead = substr(\$0, 1, RLENGTH)
+            emit(lead pref substr(\$0, RLENGTH + 1))
+        }
+        /^[[:space:]]*$/ {
+            if (inblock) endblock()
+            if (pre == "no") emit(\$0)
+            next
+        }
+        /^a([[:space:]]|$)/ {
+            if (inblock) endblock()
+            inblock = 1; row = 0; bline = NR
+            if (pre == "no") emit(\$0)
+            next
+        }
+        /^s[[:space:]]/ {
+            if (split(\$0, f, " ") != 7) die("s line at line " NR " does not have 7 fields")
+            if (row == 0) {
+                q = f[2]
+                if (pre == "yes" && index(q, p1) != 1) die("top row at line " NR " is " q ", expected " p1 "*")
+                if (f[5] != "+") die("target row at line " NR " is on the - strand")
+                if (q != cur) {
+                    if (q in done) die("target sequence " q " restarts at line " NR ": input MAF is not sorted")
+                    if (cur != "") done[cur] = 1
+                    cur = q; last = -1
+                }
+                if (f[3] + 0 < last) die("target start goes backwards at line " NR ": " q " " f[3] " after " last)
+                last = f[3] + 0
+                if (pre == "no") put_prefixed(p1)
+            } else if (row == 1) {
+                if (pre == "yes" && index(f[2], p2) != 1) die("second row at line " NR " is " f[2] ", expected " p2 "*")
+                if (pre == "no") put_prefixed(p2)
+            } else {
+                die("block at line " bline " has >2 s lines")
+            }
+            row++
+            next
+        }
+        { if (pre == "no") emit(\$0) }
+        END {
+            if (failed) exit 1
+            if (inblock) endblock()
+            if (pre == "no" && close(out) != 0) die("failed writing " out)
+            print nb + 0
+        }
+    ' "\$f"`
+    if [ "\$already_prefixed" = "yes" ]; then
+        ln -s "\$f" "work/\$sp1.\$sp2.sing.maf"
+    else
+        got_bytes=`wc -c < "work/\$sp1.\$sp2.sing.maf" | tr -d '[:space:]'`
+        if [ "\$got_bytes" != "\$exp_bytes" ]; then
+            echo "truncated write staging MAF for \$sp1.\$sp2 (expected \$exp_bytes bytes, got \$got_bytes)" >&2
+            exit 1
+        fi
+    fi
+    n=`expr \$n + 1`
+done < maf_plan.tsv
 
 expected=`expr \$nleaves \* \( \$nleaves - 1 \)`
 received=`expr \$n + \$empty`
@@ -433,6 +439,15 @@ mv work/out.maf "\$output"
             <param name="tree" value="tba_3sp.nh" ftype="newick"/>
             <assert_stderr>
                 <has_text text="expected 6 ordered pairwise MAFs"/>
+            </assert_stderr>
+        </test>
+        <!-- Refusal: unsorted pre-prefixed MAF (validated without pairwise_ids too) -->
+        <test expect_failure="true">
+            <param name="pairwise" value="tba_spA.spB.unsorted.prefixed.maf" ftype="maf"/>
+            <param name="sequences" value="tba_spA.prefixed.fa,tba_spB.prefixed.fa,tba_spC.prefixed.fa" ftype="fasta"/>
+            <param name="tree" value="tba_3sp.nh" ftype="newick"/>
+            <assert_stderr>
+                <has_text text="target start goes backwards"/>
             </assert_stderr>
         </test>
         <!-- Refusal: duplicate ordered pair -->
