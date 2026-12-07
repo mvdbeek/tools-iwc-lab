@@ -192,16 +192,11 @@ if [ -n "\$seq_ids_file" ]; then
         if [ "\$prefixed" = "yes" ]; then
             ln -s "\$f" "work/\$sp"
         else
-            exp_bytes=`"\$AWK" -v p="\$p" -v out="work/\$sp" '
+            "\$AWK" -v p="\$p" -v out="work/\$sp" '
                 /^>/ { sub(/^>/, ">" p) }
-                { print > out; nb += length(\$0) + 1 }
-                END { if (close(out) != 0) { print "failed writing " out > "/dev/stderr"; exit 1 }; print nb + 0 }
-            ' "\$f"`
-            got_bytes=`wc -c < "work/\$sp" | tr -d '[:space:]'`
-            if [ "\$got_bytes" != "\$exp_bytes" ]; then
-                echo "truncated write staging FASTA for \$sp (expected \$exp_bytes bytes, got \$got_bytes)" >&2
-                exit 1
-            fi
+                { print > out }
+                END { if (close(out) != 0) { print "failed writing " out > "/dev/stderr"; exit 1 } }
+            ' "\$f"
         fi
         nsp=`expr \$nsp + 1`
     done < fasta_plan.tsv
@@ -280,13 +275,13 @@ while IFS='	' read -r sp1 sp2 f; do
             "\$p1"*"|\$p2"*) already_prefixed="yes" ;;
         esac
     fi
-    exp_bytes=`"\$AWK" -v p1="\$p1" -v p2="\$p2" -v pre="\$already_prefixed" -v out="work/\$sp1.\$sp2.sing.maf" '
+    "\$AWK" -v p1="\$p1" -v p2="\$p2" -v pre="\$already_prefixed" -v out="work/\$sp1.\$sp2.sing.maf" '
         function die(m) { print "multiz_tba: " m > "/dev/stderr"; failed = 1; exit 1 }
         function endblock() {
             if (row != 2) die("block at line " bline " has " row " s line(s), expected 2")
             inblock = 0
         }
-        function emit(s) { print s > out; nb += length(s) + 1 }
+        function emit(s) { print s > out }
         function put_prefixed(pref,   lead) {
             match(\$0, /^s +/)
             lead = substr(\$0, 1, RLENGTH)
@@ -331,17 +326,10 @@ while IFS='	' read -r sp1 sp2 f; do
             if (failed) exit 1
             if (inblock) endblock()
             if (pre == "no" && close(out) != 0) die("failed writing " out)
-            print nb + 0
         }
-    ' "\$f"`
+    ' "\$f"
     if [ "\$already_prefixed" = "yes" ]; then
         ln -s "\$f" "work/\$sp1.\$sp2.sing.maf"
-    else
-        got_bytes=`wc -c < "work/\$sp1.\$sp2.sing.maf" | tr -d '[:space:]'`
-        if [ "\$got_bytes" != "\$exp_bytes" ]; then
-            echo "truncated write staging MAF for \$sp1.\$sp2 (expected \$exp_bytes bytes, got \$got_bytes)" >&2
-            exit 1
-        fi
     fi
     n=`expr \$n + 1`
 done < maf_plan.tsv
@@ -420,6 +408,23 @@ mv work/out.maf "\$output"
                 <has_text text="species staged: 3 of 3"/>
                 <has_text text="pairwise MAFs staged: 6 of 6"/>
                 <has_text text="tree: ((spA spB) spC)"/>
+            </assert_stdout>
+        </test>
+        <!-- Non-ASCII FASTA description staged in-job (character vs byte counts) -->
+        <test expect_num_outputs="1">
+            <param name="pairwise" value="tba_spA.spB.bare.maf,tba_spB.spA.bare.maf,tba_spA.spC.bare.maf,tba_spC.spA.bare.maf,tba_spB.spC.bare.maf,tba_spC.spB.bare.maf" ftype="maf"/>
+            <param name="sequences" value="tba_spA.utf8.bare.fa,tba_spB.bare.fa,tba_spC.bare.fa" ftype="fasta"/>
+            <param name="tree" value="tba_3sp.nh" ftype="newick"/>
+            <param name="sequence_ids" value="tba_seq_ids.txt" ftype="txt"/>
+            <param name="pairwise_ids" value="tba_pair_ids.txt" ftype="txt"/>
+            <param name="species_map" value="tba_species_map.tsv" ftype="tabular"/>
+            <output name="output" ftype="maf">
+                <assert_contents>
+                    <has_text text="s spA.chr1 "/>
+                </assert_contents>
+            </output>
+            <assert_stdout>
+                <has_text text="species staged: 3 of 3"/>
             </assert_stdout>
         </test>
         <!-- Refusal: dot in species identifier without species_map -->

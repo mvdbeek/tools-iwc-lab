@@ -156,13 +156,13 @@ while IFS='	' read -r name f; do
             "\$p1"*"|\$p2"*) already_prefixed="yes" ;;
         esac
     fi
-    exp_bytes=`"\$AWK" -v p1="\$p1" -v p2="\$p2" -v pre="\$already_prefixed" -v out="work/\$ref.\$name.sing.maf" '
+    "\$AWK" -v p1="\$p1" -v p2="\$p2" -v pre="\$already_prefixed" -v out="work/\$ref.\$name.sing.maf" '
         function die(m) { print "multiz_roast: " m > "/dev/stderr"; failed = 1; exit 1 }
         function endblock() {
             if (row != 2) die("block at line " bline " has " row " s line(s), expected 2")
             inblock = 0
         }
-        function emit(s) { print s > out; nb += length(s) + 1 }
+        function emit(s) { print s > out }
         function put_prefixed(pref,   lead) {
             match(\$0, /^s +/)
             lead = substr(\$0, 1, RLENGTH)
@@ -207,17 +207,10 @@ while IFS='	' read -r name f; do
             if (failed) exit 1
             if (inblock) endblock()
             if (pre == "no" && close(out) != 0) die("failed writing " out)
-            print nb + 0
         }
-    ' "\$f"`
+    ' "\$f"
     if [ "\$already_prefixed" = "yes" ]; then
         ln -s "\$f" "work/\$ref.\$name.sing.maf"
-    else
-        got_bytes=`wc -c < "work/\$ref.\$name.sing.maf" | tr -d '[:space:]'`
-        if [ "\$got_bytes" != "\$exp_bytes" ]; then
-            echo "truncated write staging MAF for \$ref.\$name (expected \$exp_bytes bytes, got \$got_bytes)" >&2
-            exit 1
-        fi
     fi
 done < roast_plan.tsv
 
